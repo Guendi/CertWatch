@@ -8,6 +8,7 @@ import { ErrorMessage } from "@/components/ui/error-message";
 import { Panel } from "@/components/ui/panel";
 import { PendingIcon } from "@/components/ui/pending-icon";
 import { Portal } from "@/components/ui/portal";
+import { SearchField } from "@/components/ui/search-field";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useTranslation } from "@/hooks/use-translation";
 import { useUserLock } from "@/hooks/use-user-lock";
@@ -15,6 +16,7 @@ import type { Translator } from "@/lib/i18n/translate";
 import { formatLogTime } from "@/lib/log-display";
 import { describePermissions } from "@/lib/permission-summary";
 import { isRole, ROLE_LABEL_KEYS } from "@/lib/roles";
+import { filterUsers } from "@/lib/user-search";
 import type { AuthUser, ManagedUser } from "@/types/auth";
 import type { PermissionGroup } from "@/types/permission-group";
 import { CreateUserDialog } from "./create-user-dialog";
@@ -44,23 +46,33 @@ export interface UserPanelProps {
 export function UserPanel({ users, groups }: UserPanelProps) {
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const [message, setMessage] = useState("");
+  const [query, setQuery] = useState("");
   const ownId = useCurrentUser()?.id;
   const t = useTranslation();
   const { lock, unlock, pendingId, error } = useUserLock(setMessage);
   const closeDialog = () => setDialog(null);
+  const visibleUsers = filterUsers(users, query);
 
   return (
     <Panel className="my-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="m-0">{t("users.title")}</h2>
-        <Button onClick={() => setDialog({ kind: "create" })}>
-          <UserPlus size={16} /> {t("users.new")}
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <SearchField
+            label={t("users.searchLabel")}
+            placeholder={t("users.searchPlaceholder")}
+            value={query}
+            onChange={setQuery}
+          />
+          <Button onClick={() => setDialog({ kind: "create" })}>
+            <UserPlus size={16} /> {t("users.new")}
+          </Button>
+        </div>
       </div>
       <ActionFeedback message={message} pending={false} failed={false} />
       <ErrorMessage message={error} className="mx-0" />
-      <ul className="mt-4 list-none divide-y divide-solid divide-[#edf1ee] p-0">
-        {users.map((user) => (
+      <ul className="mt-4 list-none divide-y divide-[#edf1ee] p-0">
+        {visibleUsers.map((user) => (
           <UserListItem
             key={user.id}
             user={user}
@@ -72,6 +84,9 @@ export function UserPanel({ users, groups }: UserPanelProps) {
           />
         ))}
       </ul>
+      {visibleUsers.length === 0 && (
+        <p className="mt-4 mb-0 text-sm text-muted">{t("users.noSearchResult")}</p>
+      )}
       {dialog && (
         <Portal>
           {dialog.kind === "create" ? (

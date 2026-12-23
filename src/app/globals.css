@@ -1,4 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap");
+/* The fonts are part of the application: visitors do not contact any other server. */
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/manrope";
 
 /* Without Preflight, the existing browser defaults (e.g. line heights) are kept. The
    component design consists of Tailwind utilities. */
@@ -13,8 +15,8 @@
   --color-muted: #8a9390;
   --color-brand: #47745b;
   --color-line: #e9ecea;
-  --font-sans: "DM Sans", Arial, sans-serif;
-  --font-heading: "Manrope", sans-serif;
+  --font-sans: "DM Sans Variable", Arial, sans-serif;
+  --font-heading: "Manrope Variable", sans-serif;
 }
 
 /* The existing breakpoints in the order in which they override each other. */

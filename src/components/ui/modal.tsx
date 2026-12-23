@@ -46,8 +46,12 @@ export function Modal({
     return () => restore(returnFocusRef.current);
   }, []);
 
-  /** Keeps keyboard navigation inside the dialog and treats Escape as a close action. */
+  /**
+   * Keeps keyboard navigation inside the dialog and treats Escape as a close action. React passes
+   * events of a dialog opened from here on to this one, which must not react to them.
+   */
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    event.stopPropagation();
     if (event.key === "Escape" && !closeDisabled) onClose();
     if (event.key === "Tab") trapTabFocus(event);
   }
@@ -84,18 +88,19 @@ export function Modal({
 
 /**
  * Locks the background and page scrolling and remembers the previous focus. The returned function
- * removes the lock and restores the focus.
+ * restores the previous state and the focus; below a second dialog, the background stays locked.
  */
 function lockBackground() {
   const previousFocus = document.activeElement as HTMLElement | null;
   const background = document.getElementById(BACKGROUND_ID);
   const previousOverflow = document.body.style.overflow;
+  const wasInert = background?.inert ?? false;
   if (background) background.inert = true;
   document.body.style.overflow = "hidden";
 
   return (returnFocusId?: string) => {
     document.body.style.overflow = previousOverflow;
-    if (background) background.inert = false;
+    if (background) background.inert = wasInert;
     // After closing, the focus returns to the triggering button.
     if (returnFocusId) document.getElementById(returnFocusId)?.focus();
     else if (previousFocus?.isConnected && !previousFocus.closest("[inert]")) previousFocus.focus();

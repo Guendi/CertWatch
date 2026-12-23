@@ -332,13 +332,13 @@ the new password ends all sessions of the user.
 
 - **My account** (`/account`): change your profile picture, email address and password. Email
   address and password require the current password; a new password ends all other sessions.
-- **Users** (`/users`, administrators only): create, lock, unlock and delete users, change role,
-  group and email address, or set a new password. A manual lock ends the user's sessions and applies
+- **Users** (`/users`, administrators only): search, create, lock, unlock and delete users, change
+  role, group and email address, or set a new password. A manual lock ends the user's sessions and applies
   until an administrator removes it. The last administrator cannot be deleted or lose the role.
 - **Permission groups** (`/permission-groups`, administrators only): every user who is not an
   administrator belongs to exactly one group and receives its permissions. Changes apply
-  immediately. A group with members cannot be deleted. A new installation has no groups yet, so
-  create one before adding users.
+  immediately. A group with members cannot be deleted. A new installation has no groups yet;
+  **New group** creates one directly while adding a user.
 
 Administrators can do everything. All signed-in users can view the overview, the domain list and the
 scheduler. Groups can additionally grant:

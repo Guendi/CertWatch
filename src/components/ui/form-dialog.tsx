@@ -43,6 +43,8 @@ export function FormDialog({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // A form dialog can be opened from another one, whose form must not be submitted as well.
+    event.stopPropagation();
     onSubmit();
   }
 

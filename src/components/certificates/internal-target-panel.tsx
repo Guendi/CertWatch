@@ -34,7 +34,7 @@ export function InternalTargetPanel({ targets }: { targets: StoredCertificateTar
       {targets.length === 0 ? (
         <p className="text-sm text-muted">{t("allowlist.empty")}</p>
       ) : (
-        <ul className="mt-4 list-none divide-y divide-solid divide-line p-0">
+        <ul className="mt-4 list-none divide-y divide-line p-0">
           {targets.map((target) => (
             <InternalTargetRow
               key={target.id}

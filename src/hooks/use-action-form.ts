@@ -8,13 +8,13 @@ import { useFieldErrors } from "./use-field-errors";
 /**
  * Shared flow of the forms in "My account" and in the user management dialogs: validate with the
  * schema in the browser, call the server action and show errors at the field or in general.
- * `onSuccess` receives the success message and usually clears the fields; after an error the input
- * is kept.
+ * `onSuccess` receives the success message and, for a new record, its ID; it usually clears the
+ * fields. After an error the input is kept.
  */
 export function useActionForm(
   schema: z.ZodType,
   action: (input: unknown) => Promise<ActionResult>,
-  onSuccess: (message: string) => void,
+  onSuccess: (message: string, createdId?: string) => void,
 ) {
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -29,7 +29,7 @@ export function useActionForm(
         if (!fields.showServerError(result)) setError(result.error);
         return;
       }
-      onSuccess(result.success ?? "");
+      onSuccess(result.success ?? "", result.id);
     });
   }
 

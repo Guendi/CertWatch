@@ -18,20 +18,23 @@ export interface AdminActionOptions {
   revalidate: string[];
 }
 
+/** Success message, for created records together with their ID. */
+type AdminActionOutcome = string | Pick<ActionResult, "success" | "id">;
+
 /**
  * Shared frame of the server actions for administrators: check the permission `users.manage`, log
  * errors and return them translated, refresh the affected pages.
  */
 export async function runAdminAction(
   { failureEvent, failureMessageKey, revalidate }: AdminActionOptions,
-  action: (context: AuditContext, t: Translator, admin: AuthUser) => Promise<string>,
+  action: (context: AuditContext, t: Translator, admin: AuthUser) => Promise<AdminActionOutcome>,
 ): Promise<ActionResult> {
   const [context, t] = await Promise.all([requestContext(), getTranslator()]);
   try {
     const admin = await requireActionPermission("users.manage");
-    const success = await action(context, t, admin);
+    const outcome = await action(context, t, admin);
     for (const path of revalidate) revalidatePath(path);
-    return { success };
+    return typeof outcome === "string" ? { success: outcome } : outcome;
   } catch (error) {
     await writeLog({
       ...context,

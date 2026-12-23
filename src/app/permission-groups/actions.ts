@@ -1,14 +1,12 @@
 "use server";
 
-import { writeLog, type AuditContext } from "@/lib/audit";
-import type { Translator } from "@/lib/i18n/translate";
+import { writeLog } from "@/lib/audit";
 import {
   changePermissionGroup,
   createPermissionGroup,
   removePermissionGroup,
 } from "@/lib/permission-groups";
 import { runAdminAction } from "@/lib/run-admin-action";
-import type { AuthUser } from "@/types/auth";
 import type { ActionResult } from "@/types/settings";
 
 /** Creates a permission group; administrators only. */
@@ -20,7 +18,7 @@ export async function createPermissionGroupAction(input: unknown): Promise<Actio
       event: "permissionGroup.created",
       message: `Permission group created: ${group.name} by ${admin.username}`,
     });
-    return t("permissionGroup.created", { name: group.name });
+    return { success: t("permissionGroup.created", { name: group.name }), id: group.id };
   });
 }
 
@@ -53,7 +51,7 @@ export async function deletePermissionGroupAction(input: unknown): Promise<Actio
 /** Permission check, error logging and page refresh for group management. */
 function runGroupAction(
   failureEvent: string,
-  action: (context: AuditContext, t: Translator, admin: AuthUser) => Promise<string>,
+  action: Parameters<typeof runAdminAction>[1],
 ): Promise<ActionResult> {
   return runAdminAction(
     {
