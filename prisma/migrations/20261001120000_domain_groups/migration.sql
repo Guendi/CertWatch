@@ -1,0 +1,5 @@
+CREATE TABLE "DomainGroup" (
+    "name" TEXT NOT NULL PRIMARY KEY
+);
+
+ALTER TABLE "Domain" ADD COLUMN "groupName" TEXT REFERENCES "DomainGroup"("name") ON DELETE SET NULL ON UPDATE CASCADE;

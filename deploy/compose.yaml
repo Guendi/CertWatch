@@ -1,0 +1,59 @@
+# Starts CertWatch behind Caddy. APP_BASE_URL in deploy/.env decides whether the application runs
+# via HTTP on the local network or via HTTPS with an automatic certificate on the internet.
+name: certwatch
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: certwatch:local
+    restart: unless-stopped
+    init: true
+    environment:
+      APP_BASE_URL: ${APP_BASE_URL:?APP_BASE_URL is missing in deploy/.env}
+      SETTINGS_ENCRYPTION_KEY: ${SETTINGS_ENCRYPTION_KEY:?SETTINGS_ENCRYPTION_KEY is missing in deploy/.env}
+      CLIENT_IP_HEADER: x-forwarded-for
+      SQLITE_JOURNAL_MODE: ${SQLITE_JOURNAL_MODE:-wal}
+    # Reachable only from the host itself, for a reverse proxy that already exists there.
+    ports:
+      - "127.0.0.1:${APP_PORT:-3101}:3000"
+    volumes:
+      - data:/data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      APP_BASE_URL: ${APP_BASE_URL}
+      HSTS_SECONDS: ${HSTS_SECONDS:-0}
+    # Same port inside and outside so that a custom port in APP_BASE_URL is correct as well.
+    ports:
+      - "${HTTP_PORT:-80}:${HTTP_PORT:-80}"
+      - "${HTTPS_PORT:-443}:${HTTPS_PORT:-443}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  data:
+  caddy:

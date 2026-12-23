@@ -1,0 +1,10 @@
+ALTER TABLE "Settings" ADD COLUMN "mailProvider" TEXT NOT NULL DEFAULT 'smtp';
+ALTER TABLE "Settings" ADD COLUMN "googleClientId" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Settings" ADD COLUMN "googleClientSecret" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Settings" ADD COLUMN "googleRefreshToken" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Settings" ADD COLUMN "googleAccount" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Settings" ADD COLUMN "microsoftTenantId" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Settings" ADD COLUMN "microsoftClientId" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Settings" ADD COLUMN "microsoftClientSecret" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Settings" ADD COLUMN "microsoftRefreshToken" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Settings" ADD COLUMN "microsoftAccount" TEXT NOT NULL DEFAULT '';

@@ -1,0 +1,6 @@
+# With https://, Caddy obtains and renews the certificate itself and redirects HTTP to HTTPS.
+# Caddy sets x-forwarded-for, -host and -proto itself; values sent by the visitor are discarded.
+{$APP_BASE_URL} {
+	header Strict-Transport-Security "max-age={$HSTS_SECONDS}"
+	reverse_proxy app:3000
+}

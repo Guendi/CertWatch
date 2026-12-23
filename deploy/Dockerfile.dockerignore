@@ -1,0 +1,16 @@
+# Credentials, databases and build output do not belong in the image.
+**/.env*
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite-*
+**/node_modules
+.git
+.next
+.artifacts
+deploy
+docs
+test-results
+playwright-report
+tests
+playwright.config.ts

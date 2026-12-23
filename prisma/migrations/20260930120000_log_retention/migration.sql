@@ -1,0 +1,1 @@
+ALTER TABLE "Settings" ADD COLUMN "logRetentionDays" INTEGER NOT NULL DEFAULT 0;

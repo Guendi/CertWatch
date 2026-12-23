@@ -1,0 +1,16 @@
+CREATE TABLE "Settings" (
+ "id" INTEGER NOT NULL PRIMARY KEY DEFAULT 1,
+ "smtpHost" TEXT NOT NULL DEFAULT '',
+ "smtpPort" INTEGER NOT NULL DEFAULT 587,
+ "smtpSecure" BOOLEAN NOT NULL DEFAULT false,
+ "smtpUser" TEXT NOT NULL DEFAULT '',
+ "smtpPassword" TEXT NOT NULL DEFAULT '',
+ "mailFrom" TEXT NOT NULL DEFAULT '',
+ "mailTo" TEXT NOT NULL DEFAULT '',
+ "warningDays" INTEGER NOT NULL DEFAULT 30,
+ "intervalMinutes" INTEGER NOT NULL DEFAULT 1440,
+ "schedulerEnabled" BOOLEAN NOT NULL DEFAULT false,
+ "nextRunAt" DATETIME,
+ "lastRunAt" DATETIME,
+ "lastError" TEXT
+);

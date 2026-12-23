@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+/// Global settings; only the worker writes the heartbeat and stored check runs.
+model Settings {
+  id                       Int       @id @default(1)
+  /// smtp | google | microsoft-user
+  mailProvider             String    @default("smtp")
+  smtpHost                 String    @default("")
+  smtpPort                 Int       @default(587)
+  smtpSecure               Boolean   @default(false)
+  smtpUser                 String    @default("")
+  smtpPassword             String    @default("")
+  /// Client secrets and refresh tokens are stored encrypted, like the SMTP password.
+  googleClientId           String    @default("")
+  googleClientSecret       String    @default("")
+  googleRefreshToken       String    @default("")
+  googleAccount            String    @default("")
+  microsoftTenantId        String    @default("")
+  microsoftClientId        String    @default("")
+  microsoftClientSecret    String    @default("")
+  microsoftRefreshToken    String    @default("")
+  microsoftAccount         String    @default("")
+  /// Expiry date of the Entra ID secret; only for the reminder and calendar entry.
+  microsoftSecretExpiresAt DateTime?
+  /// Last warning email about the secret expiry; reset when the expiry date changes.
+  microsoftSecretWarnedAt  DateTime?
+  mailFrom                 String    @default("")
+  mailTo                   String    @default("")
+  warningDays              Int       @default(30)
+  /// Language of the warning and report emails (de | en); independent of the interface language.
+  mailLocale               String    @default("de")
+  logRetentionDays         Int       @default(0)
+  scheduleFrequency        String    @default("daily")
+  scheduleWeekday          Int       @default(0)
+  scheduleTime             String    @default("00:00")
+  scheduleTimezone         String    @default("Europe/Zurich")
+  schedulerEnabled         Boolean   @default(false)
+  nextRunAt                DateTime?
+  lastRunAt                DateTime?
+  lastError                String?
+  schedulerHeartbeatAt     DateTime?
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// Monitored domain and the result of its last completed TLS check.
+model Domain {
+  groupName   String?
+  group       DomainGroup? @relation(fields: [groupName], references: [name], onDelete: SetNull, onUpdate: Cascade)
+  id          String       @id @default(cuid())
+  hostname    String       @unique
+  createdAt   DateTime     @default(now())
+  checkedAt   DateTime?
+  checkSource String?
+  validFrom   DateTime?
+  validUntil  DateTime?
+  issuer      String?
+  trusted     Boolean      @default(false)
+  error       String?
+}
+
+model DomainGroup {
+  name    String   @id
+  domains Domain[]
+}
+
+/// Exceptions for internal TLS targets, bound to host/port/IP and managed in the interface.
+model CertificateInternalTarget {
+  id        String @id @default(cuid())
+  hostname  String
+  port      Int    @default(443)
+  /// JSON list of individual private IPs; never subnets or wildcards.
+  addresses String
+
+  @@unique([hostname, port])
+}
+
+/// Sign-in account. Role and permissions are keys from `src/lib/roles.ts`; new roles and
+/// permissions need no migration.
+model User {
+  id                  String               @id @default(cuid())
+  /// Stored in lower case so that uniqueness does not depend on capitalization.
+  username            String               @unique
+  email               String               @unique
+  /// Format `scrypt:v1:…` from `src/lib/password.ts`; never the plain-text password.
+  passwordHash        String
+  role                String               @default("user")
+  /// Group that gives a non-administrator their permissions; administrators have none.
+  groupId             String?
+  group               PermissionGroup?     @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  createdAt           DateTime             @default(now())
+  /// Failed sign-ins since the last success; `src/lib/login-lock.ts` defines how many are allowed.
+  failedLoginCount    Int                  @default(0)
+  /// Until then sign-in rejects the account; expired values count as unlocked.
+  lockedUntil         DateTime?
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
+  avatar              UserAvatar?
+}
+
+/// A user's profile picture. Separate table so that user queries never load the image data.
+model UserAvatar {
+  userId      String   @id
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Determined from the bytes, never taken from the browser: image/webp, image/jpeg or image/png.
+  contentType String
+  data        Bytes
+  /// Changes with every new picture and serves as the version for caches.
+  updatedAt   DateTime @updatedAt
+}
+
+/// Group of permissions; every non-administrator belongs to exactly one group.
+model PermissionGroup {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  /// Comma-separated permissions (see `src/lib/roles.ts`); changes apply to all members immediately.
+  permissions String   @default("")
+  createdAt   DateTime @default(now())
+  users       User[]
+}
+
+/// Signed-in session. Only the SHA-256 hash of the cookie token is stored.
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Single-use password reset link. Only the SHA-256 hash of the token is stored.
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  level     String
+  source    String
+  event     String
+  hostname  String?
+  ipAddress String?
+  /// User who triggered the action; empty for scheduler, system and requests without a session.
+  username  String?
+  message   String
+  eventKey  String?  @unique
+
+  @@index([createdAt, id])
+  @@index([level, createdAt])
+}
