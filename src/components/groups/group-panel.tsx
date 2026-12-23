@@ -45,7 +45,7 @@ export function GroupPanel({ groups }: GroupPanelProps) {
       {groups.length === 0 ? (
         <p className="text-sm text-muted">{t("groups.empty")}</p>
       ) : (
-        <ul className="mt-4 list-none divide-y divide-solid divide-[#edf1ee] p-0">
+        <ul className="mt-4 list-none divide-y divide-[#edf1ee] p-0">
           {groups.map((group) => (
             <GroupListItem
               key={group.name}

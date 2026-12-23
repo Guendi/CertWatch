@@ -144,3 +144,61 @@ test("An administrator locks a user with the lock button and unlocks them again"
   await expect(device.page).toHaveURL("/");
   await device.context.close();
 });
+
+test("A missing group can be created while adding a user without losing the input", async ({
+  page,
+}) => {
+  const username = `${E2E_USER_PREFIX}inline-group`;
+  const groupName = `${E2E_USER_PREFIX}inline`;
+  await page.goto("/users");
+  await page.getByRole("button", { name: "Create user" }).click();
+  const userDialog = page.getByRole("dialog", { name: "Create user" });
+  const groupDialog = page.getByRole("dialog", { name: "Create group" });
+  await userDialog.getByLabel("Username").fill(username);
+  await userDialog.getByLabel("Email", { exact: true }).fill(`${username}@example.test`);
+  await userDialog.getByLabel("Password", { exact: true }).fill(E2E_USER_PASSWORD);
+  await userDialog.getByLabel("Repeat password").fill(E2E_USER_PASSWORD);
+
+  await userDialog.getByRole("button", { name: "Create" }).click();
+  await expect(userDialog.getByLabel("Group")).toBeFocused();
+  await expect(userDialog.getByLabel("Group")).toHaveAccessibleDescription(
+    "Please choose a group.",
+  );
+
+  await userDialog.getByRole("button", { name: "New group" }).click();
+  await page.keyboard.press("Escape");
+  await expect(groupDialog).toHaveCount(0);
+  await expect(userDialog).toBeVisible();
+
+  await userDialog.getByRole("button", { name: "New group" }).click();
+  await groupDialog.getByLabel("Name").fill(groupName);
+  await groupDialog.getByLabel("Read logs").check();
+  await groupDialog.getByRole("button", { name: "Create" }).click();
+  await expect(groupDialog).toHaveCount(0);
+  await expect(userDialog.getByLabel("Group").locator("option:checked")).toHaveText(groupName);
+  await expect(userDialog.getByLabel("Username")).toHaveValue(username);
+  await expect(page.locator("#dashboard-shell")).toHaveAttribute("inert");
+
+  await userDialog.getByRole("button", { name: "Create" }).click();
+  await expect(statusMessage(page)).toHaveText(`User ${username} was created.`);
+  await expect(page.getByRole("listitem").filter({ hasText: username })).toContainText(
+    `${groupName}: Read logs`,
+  );
+});
+
+test("The search narrows the user list, whose rows have no lines at the sides", async ({
+  page,
+}) => {
+  const username = `${E2E_USER_PREFIX}searched`;
+  await createUserViaDialog(page, { username });
+  const search = page.getByRole("textbox", { name: "Search users" });
+  const ownRow = page.getByRole("listitem").filter({ hasText: "e2e-admin" });
+  await expect(ownRow).toHaveCSS("border-left-style", "none");
+
+  await search.fill(username.toUpperCase());
+  await expect(page.getByRole("listitem").filter({ hasText: username })).toBeVisible();
+  await expect(ownRow).toHaveCount(0);
+
+  await search.fill("no-such-user");
+  await expect(page.getByText("No matching users.")).toBeVisible();
+});

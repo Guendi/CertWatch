@@ -19,7 +19,8 @@ export interface PermissionGroupDialogProps {
   /** Existing group to edit; without it, a new one is created. */
   group?: PermissionGroup;
   onClose: () => void;
-  onSuccess: (message: string) => void;
+  /** Receives the message and, for a new group, its ID. */
+  onSuccess: (message: string, createdId?: string) => void;
 }
 
 /** Creates or changes a permission group; closes only after success. */
@@ -30,8 +31,8 @@ export function PermissionGroupDialog({ group, onClose, onSuccess }: PermissionG
   const form = useActionForm(
     group ? updatePermissionGroupSchema : permissionGroupSchema,
     group ? updatePermissionGroupAction : createPermissionGroupAction,
-    (message) => {
-      onSuccess(message);
+    (message, createdId) => {
+      onSuccess(message, createdId);
       onClose();
     },
   );

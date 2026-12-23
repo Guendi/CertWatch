@@ -45,4 +45,6 @@ export interface ActionResult {
   /** Form field that `error` belongs to; without a field, the error concerns the whole action. */
   field?: string;
   success?: string;
+  /** ID of a newly created record, so that the interface can select it. */
+  id?: string;
 }

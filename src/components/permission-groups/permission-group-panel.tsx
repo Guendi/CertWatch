@@ -40,7 +40,7 @@ export function PermissionGroupPanel({ groups }: PermissionGroupPanelProps) {
       {groups.length === 0 ? (
         <p className="mt-4 mb-0 text-sm text-muted">{t("permissionGroup.empty")}</p>
       ) : (
-        <ul className="mt-4 list-none divide-y divide-solid divide-[#edf1ee] p-0">
+        <ul className="mt-4 list-none divide-y divide-[#edf1ee] p-0">
           {groups.map((group) => (
             <PermissionGroupListItem
               key={group.id}
