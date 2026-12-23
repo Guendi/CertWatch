@@ -1,0 +1,10 @@
+{
+  "all": true,
+  "include": ["src/lib/**"],
+  "reporter": ["text", "text-summary"],
+  "check-coverage": true,
+  "statements": 88,
+  "lines": 88,
+  "branches": 90,
+  "functions": 86
+}

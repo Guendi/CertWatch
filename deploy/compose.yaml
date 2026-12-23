@@ -4,10 +4,12 @@ name: certwatch
 
 services:
   app:
+    # Compose downloads the published image. It builds from source instead if the image is not
+    # available (e.g. on ARM) or with the option --build.
+    image: ghcr.io/guendi/certwatch:${CERTWATCH_VERSION:-latest}
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    image: certwatch:local
     restart: unless-stopped
     init: true
     environment:

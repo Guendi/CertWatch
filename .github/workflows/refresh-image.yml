@@ -1,0 +1,28 @@
+name: Refresh image
+
+# Security updates for Node.js and Debian only arrive with a new build, so the latest release is
+# rebuilt every month even without changes to the source code.
+on:
+  schedule:
+    - cron: "23 4 1 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          tag="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')"
+          if [ -z "$tag" ]; then
+            echo "There is no release yet."
+          else
+            gh workflow run release.yml --ref "$tag"
+          fi

@@ -1,15 +1,15 @@
 name: CI
 
+# Runs for every pull request; release.yml calls the same checks before it publishes an image.
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -33,7 +33,17 @@ jobs:
       - run: npx prisma validate
       - run: npx next typegen
       - run: npm run typecheck
-      - run: npm test
+      # Fails below the minimum values in .c8rc.json.
+      - run: npm run test:coverage
+      - name: Show the coverage on the summary page
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo '### Unit test coverage of src/lib'
+            echo '```'
+            npx c8 report --reporter=text-summary --check-coverage=false
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - run: npm audit --omit=dev
 
   ui-tests:

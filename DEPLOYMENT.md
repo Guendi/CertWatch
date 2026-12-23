@@ -6,12 +6,12 @@ CertWatch also runs [from source with Node.js](#running-from-source-with-nodejs)
 
 ## Docker Compose
 
-You need Docker with Compose v2 and internet access for the build. In the folder `deploy`:
+You need Docker with Compose v2 and internet access. In the folder `deploy`:
 
 ```sh
 cp .env.example .env
 # Edit .env: set APP_BASE_URL and SETTINGS_ENCRYPTION_KEY (openssl rand -hex 32).
-docker compose up -d --build
+docker compose up -d
 ```
 
 Compose starts two services: `app` (web server and scheduler) and `proxy` (Caddy). `APP_BASE_URL`
@@ -50,23 +50,53 @@ docker compose logs app
 Look for `CertWatch: initial setup code`. A restart generates a new code. Complete the setup right
 after the first start.
 
+### Choosing a version
+
+`CERTWATCH_VERSION` in `deploy/.env` determines which image is used:
+
+| Value    | Meaning                                                                      |
+| -------- | ---------------------------------------------------------------------------- |
+| `latest` | Newest stable version (default)                                              |
+| `1.2`    | Newest correction of version 1.2; new features only after changing the value |
+| `1.2.0`  | Exactly this version; it receives no corrections                             |
+| `canary` | Current development from `main`                                              |
+
+**Warning:** use `canary` only for testing and with a separate installation. It can change the
+database in a way that a stable version cannot read, and there is no automatic way back.
+
 ### Updates
 
-Security updates for Node.js and Debian only arrive with a new build. Run these commands about once
-a month, and immediately after critical vulnerabilities. [Back up the data](#database-and-backup)
-first; there is no automatic way back to an older database version.
+The images are rebuilt every month with current security updates for Node.js and Debian. Run these
+commands about once a month, and immediately after critical vulnerabilities.
+[Back up the data](#database-and-backup) first; there is no automatic way back to an older database
+version.
 
 In the folder `deploy`:
 
 ```sh
 git pull
-docker compose pull proxy
+docker compose pull
+docker compose up -d
+```
+
+`git pull` updates the Compose files. Database migrations run automatically when the container
+starts. Data and certificates are kept.
+
+### Building the image yourself
+
+The published images are for x86-64 (amd64). On other systems such as a Raspberry Pi, or if no image
+is available, `docker compose up -d` builds CertWatch from the source code in this folder. Check out
+the release you want first, because `main` contains the current development:
+
+```sh
+git fetch --tags
+git checkout v1.2.0
 docker compose build --pull
 docker compose up -d
 ```
 
-Without `git pull`, only the base images and system packages are updated. Database migrations run
-automatically when the container starts. Data and certificates are kept.
+Security updates then only arrive when you repeat these commands with the newest release. Use
+`docker compose pull proxy` to update Caddy.
 
 **Warning:** `docker compose down -v` permanently deletes the database and the certificates.
 
@@ -82,6 +112,7 @@ For Docker Compose, these values are in `deploy/.env`:
 | `SETTINGS_ENCRYPTION_KEY` | required | Key for stored credentials, see [Encryption key](#encryption-key)         |
 | `HSTS_SECONDS`            | `0`      | Duration for which browsers enforce HTTPS (sent by Caddy)                 |
 | `SQLITE_JOURNAL_MODE`     | `wal`    | `wal` or `delete`, see [Database and backup](#database-and-backup)        |
+| `CERTWATCH_VERSION`       | `latest` | Version of the image, see [Choosing a version](#choosing-a-version)       |
 | `HTTP_PORT`               | `80`     | HTTP port of Caddy                                                        |
 | `HTTPS_PORT`              | `443`    | HTTPS port of Caddy                                                       |
 | `APP_PORT`                | `3101`   | Port of the application on `127.0.0.1` of the host, for an existing proxy |
@@ -158,12 +189,12 @@ login with multi-factor authentication.
 Set `APP_BASE_URL` to the `https://` address of your proxy and start only the application:
 
 ```sh
-docker compose up -d --build app
+docker compose up -d app
 ```
 
 It is then reachable at `127.0.0.1:3101` (`APP_PORT`) and only from the host itself, so nobody can
 bypass the proxy. Point the proxy to this address. For updates, run
-`docker compose build --pull app` and `docker compose up -d app`.
+`docker compose pull app` and `docker compose up -d app`.
 
 An example for nginx, inside the `server` block for HTTPS:
 
@@ -200,7 +231,8 @@ application and back up the whole volume**, never just `certwatch.db`. In the fo
 
 ```sh
 docker compose stop app
-docker run --rm --user root -v certwatch_data:/data:ro -v "$HOME:/backup" certwatch:local \
+docker run --rm --user root -v certwatch_data:/data:ro -v "$HOME:/backup" \
+  ghcr.io/guendi/certwatch:latest \
   tar -czf /backup/certwatch-data.tar.gz -C /data .
 docker compose start app
 ```
@@ -213,7 +245,8 @@ server, first start CertWatch once with the original `.env`, so that the image a
 
 ```sh
 docker compose stop app
-docker run --rm --user root -v certwatch_data:/data -v "$HOME:/backup:ro" certwatch:local \
+docker run --rm --user root -v certwatch_data:/data -v "$HOME:/backup:ro" \
+  ghcr.io/guendi/certwatch:latest \
   sh -c "rm -f /data/certwatch.db* && tar -xzf /backup/certwatch-data.tar.gz -C /data"
 docker compose start app
 ```

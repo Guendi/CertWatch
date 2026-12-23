@@ -35,7 +35,7 @@ upstream login with multi-factor authentication.
 ## Setup
 
 You need a computer or server with [Docker](https://docs.docker.com/get-started/get-docker/) and
-Docker Compose v2, Git, and internet access for the build. The first start takes a few minutes.
+Docker Compose v2, Git and internet access.
 
 ### 1. Download CertWatch
 
@@ -70,8 +70,11 @@ Open `.env` in a text editor and set these two values:
 ### 3. Start CertWatch
 
 ```sh
-docker compose up -d --build
+docker compose up -d
 ```
+
+This downloads the latest stable version. If there is no image for your system, Docker builds
+CertWatch from source, which takes a few minutes.
 
 ### 4. Create the administrator
 
@@ -161,6 +164,9 @@ Run only one permanent scheduler per database.
   3002 and create temporary `e2e-*` users and permission groups, which are removed at the end. On
   Windows they use the installed Edge browser; elsewhere, run `npx playwright install chromium`
   first.
+- **Coverage:** `npm run test:coverage` measures how much of `src/lib` the unit tests run and fails
+  below the minimum values in `.c8rc.json`. Files without any test count as 0 %. Pages, components
+  and server actions are covered by the browser tests and are not part of this figure.
 - With the environment variable `CI` set, Playwright tests a finished build and starts only the web
   server. Use a separate database for this, for example `DATABASE_URL=file:./ci.db`, and an
   encryption key generated only for tests.
@@ -387,6 +393,35 @@ A few conventions:
 - **Styling:** Tailwind CSS 4 with shared colours, fonts and breakpoints in `src/app/globals.css`.
 - **Development server:** it uses Webpack because Turbopack crashed on Windows with the directory
   links created by Prisma.
+
+## Versions and releases
+
+| Version          | Image tag                | Created                                 |
+| ---------------- | ------------------------ | --------------------------------------- |
+| Stable (default) | `latest`, `1.2`, `1.2.0` | by a tag such as `v1.2.0`               |
+| Pre-release      | `1.2.0-rc.1`             | by a tag such as `v1.2.0-rc.1`          |
+| Canary           | `canary`                 | automatically by every change on `main` |
+
+[Choose the version](DEPLOYMENT.md#choosing-a-version) with `CERTWATCH_VERSION` in `deploy/.env`.
+Images are only published after all checks have passed. The latest release is rebuilt every month so
+that it contains current security updates for Node.js and Debian.
+
+To publish a release:
+
+1. Set the new version in a pull request with `npm version <patch|minor|major> --no-git-tag-version`
+   and merge it. Use `patch` for corrections, `minor` for new features and `major` if users have to
+   change something.
+2. Tag the merged state of `main`. The tag must match the version in `package.json`:
+
+   ```sh
+   git switch main
+   git pull
+   git tag v1.2.0
+   git push origin v1.2.0
+   ```
+
+GitHub Actions then runs the checks, publishes the image and creates the release with a list of the
+changes.
 
 ## Security
 

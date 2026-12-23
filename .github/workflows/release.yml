@@ -1,0 +1,71 @@
+name: Release
+
+# main publishes the image "canary"; a tag such as v1.2.0 publishes a stable version.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  # Started by refresh-image.yml to rebuild the latest release with current system packages.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compare the tag with package.json
+        if: github.ref_type == 'tag'
+        run: |
+          version="v$(jq --raw-output .version package.json)"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match $version in package.json."
+            exit 1
+          fi
+
+  checks:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: checks
+    if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and publish the image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          version="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            tags=(canary)
+          elif [[ "$version" == *-* ]]; then
+            tags=("$version") # Pre-release such as v1.2.0-rc.1: never "latest".
+          else
+            tags=("$version" "${version%.*}" latest)
+          fi
+          docker build --pull --file deploy/Dockerfile "${tags[@]/#/--tag=$image:}" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push --all-tags "$image"
+      - name: Create the GitHub release
+        if: github.ref_type == 'tag'
+        run: |
+          options=(--verify-tag --generate-notes)
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then options+=(--prerelease); fi
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" "${options[@]}"
