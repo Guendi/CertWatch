@@ -1,6 +1,6 @@
 {
   "name": "certwatch",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Self-hosted TLS certificate monitor with email alerts, user roles and a web interface",
   "private": true,
   "scripts": {
