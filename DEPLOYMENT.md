@@ -54,14 +54,17 @@ after the first start.
 
 `CERTWATCH_VERSION` in `deploy/.env` determines which image is used:
 
-| Value    | Meaning                                                                      |
-| -------- | ---------------------------------------------------------------------------- |
-| `latest` | Newest stable version (default)                                              |
-| `1.2`    | Newest correction of version 1.2; new features only after changing the value |
-| `1.2.0`  | Exactly this version; it receives no corrections                             |
-| `canary` | Current development from `main`                                              |
+| Value            | Meaning                                                                      |
+| ---------------- | ---------------------------------------------------------------------------- |
+| `latest`         | Newest stable version (default)                                              |
+| `1.2`            | Newest correction of version 1.2; new features only after changing the value |
+| `1.2.0`          | Exactly this version; it receives no corrections                             |
+| `canary`         | Current development from `main`                                              |
+| `1.2.1-canary.3` | Exactly this state of the development                                        |
 
-**Warning:** use `canary` only for testing and with a separate installation. It can change the
+[Releases](https://github.com/Guendi/CertWatch/releases) shows what changed in each version.
+
+**Warning:** use canary versions only for testing and with a separate installation. It can change the
 database in a way that a stable version cannot read, and there is no automatic way back.
 
 ### Updates

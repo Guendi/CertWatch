@@ -397,11 +397,16 @@ A few conventions:
 
 ## Versions and releases
 
-| Version          | Image tag                | Created                                 |
-| ---------------- | ------------------------ | --------------------------------------- |
-| Stable (default) | `latest`, `1.2`, `1.2.0` | by a tag such as `v1.2.0`               |
-| Pre-release      | `1.2.0-rc.1`             | by a tag such as `v1.2.0-rc.1`          |
-| Canary           | `canary`                 | automatically by every change on `main` |
+| Version          | Image tag                  | Created                                 |
+| ---------------- | -------------------------- | --------------------------------------- |
+| Stable (default) | `latest`, `1.2`, `1.2.0`   | by a tag such as `v1.2.0`               |
+| Pre-release      | `1.2.0-rc.1`               | by a tag such as `v1.2.0-rc.1`          |
+| Canary           | `canary`, `1.2.1-canary.3` | automatically by every change on `main` |
+
+All versions and their changes are listed under
+[Releases](https://github.com/Guendi/CertWatch/releases). The list is generated from the titles of the
+merged pull requests, so choose titles that users understand. Canary versions are numbered
+automatically and lead to the next version: `v1.2.1-canary.1` is the first one after `v1.2.0`.
 
 [Choose the version](DEPLOYMENT.md#choosing-a-version) with `CERTWATCH_VERSION` in `deploy/.env`.
 Images are only published after all checks have passed. The latest release is rebuilt every month so
@@ -421,8 +426,8 @@ To publish a release:
    git push origin v1.2.0
    ```
 
-GitHub Actions then runs the checks, publishes the image and creates the release with a list of the
-changes.
+GitHub Actions then runs the checks, publishes the image and creates the release with a list of all
+changes since the last stable version.
 
 ## Security
 
