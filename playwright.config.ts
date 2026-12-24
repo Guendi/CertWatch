@@ -9,6 +9,9 @@ export default defineConfig({
   fullyParallel: false,
   // The tests share one SQLite database and also perform write actions.
   workers: 1,
+  // Domain checks wait for DNS, which can take more than the default of 5 seconds in CI.
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
   // Creates a test account; the tests start signed in (see tests/global-setup.ts).
   globalSetup: "./tests/global-setup.ts",
   use: {

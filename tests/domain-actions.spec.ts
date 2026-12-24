@@ -79,7 +79,7 @@ test.afterAll(async () => {
 });
 
 test("Checking again reports the result for one domain and for all domains", async ({ page }) => {
-  // ".invalid" never resolves, so every check reports a problem without using the network.
+  // ".invalid" never resolves, so every check reports a problem.
   const { hostname } = await db.domain.create({
     data: { hostname: `check-${Date.now()}.invalid` },
   });
@@ -90,7 +90,9 @@ test("Checking again reports the result for one domain and for all domains", asy
     await expect(result).toContainText(`${hostname} has been checked: there is a problem`);
 
     await page.getByRole("button", { name: "Check all" }).click();
-    await expect(result).not.toBeVisible();
+    await expect
+      .poll(() => db.auditLog.count({ where: { hostname, event: "domain.checked" } }))
+      .toBe(2);
     await expect(result).toContainText("has been checked: there is a problem");
   } finally {
     await db.domain.deleteMany({ where: { hostname } });
