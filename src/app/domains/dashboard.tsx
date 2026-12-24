@@ -34,7 +34,7 @@ export default function Dashboard({
   const [sortByExpiry, setSortByExpiry] = useState(false);
   const [dialog, setDialog] = useState<DashboardDialog | null>(null);
   const { toast, notify, dismiss } = useToast();
-  const actions = useDomainActions();
+  const actions = useDomainActions(notify);
 
   // One shared point in time keeps key figures and table statuses consistent within a render.
   const now = Date.now();

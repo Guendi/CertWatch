@@ -11,6 +11,7 @@ import {
   findDomainById,
   setDomainGroup,
 } from "@/lib/data/domains";
+import { describeCheck } from "@/lib/check-summary";
 import { getTranslator } from "@/lib/i18n/server";
 import { checkDomains } from "@/lib/monitor";
 import { requestContext } from "@/lib/request-context";
@@ -18,6 +19,7 @@ import { addDomainSchema, domainGroupSchema } from "@/lib/schemas/domain";
 import { actionError } from "@/lib/user-error";
 import { idSchema, onField, parseInput } from "@/lib/validation";
 import type { DomainActionResult } from "@/types/domain";
+import type { ActionResult } from "@/types/settings";
 
 /** Saves a new domain, checks its certificate and refreshes the overview. */
 export async function addDomain(input: string, groupInput = ""): Promise<DomainActionResult> {
@@ -84,11 +86,14 @@ export async function updateDomainGroup(
 }
 
 /** Checks a single domain or the whole list in batches of at most five. */
-export async function refreshDomains(id?: string) {
-  await requireActionPermission("domains.check");
-  const domainId = parseInput(idSchema.optional(), id);
+export async function refreshDomains(id?: string): Promise<ActionResult> {
+  const t = await getTranslator();
   try {
-    await checkDomains(domainId, await requestContext());
+    await requireActionPermission("domains.check");
+    const domainId = parseInput(idSchema.optional(), id);
+    return describeCheck(await checkDomains(domainId, await requestContext()), t);
+  } catch (error) {
+    return actionError(error, t("domains.actionFailed"), t);
   } finally {
     revalidatePath("/", "layout");
   }

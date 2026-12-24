@@ -284,7 +284,7 @@ Internal targets can be managed by administrators and members of groups with the
 
 ## Running from source with Node.js
 
-You need Linux with glibc (e.g. Debian; not Alpine), OpenSSL, Node.js 24 (LTS) and internet access
+You need Linux with glibc (e.g. Debian; not Alpine), OpenSSL, Node.js 26 (LTS) and internet access
 for the npm packages. Windows and macOS have not been tested for permanent operation.
 
 Build the application in the project folder:

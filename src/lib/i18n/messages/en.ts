@@ -166,6 +166,18 @@ export const en = {
   "domains.emptyText":
     "Add a domain. We check its certificate and show you how long it remains valid.",
   "domains.emptyAction": "Add first domain",
+  "domains.checkedOne": "{hostname} has been checked.",
+  "domains.checkedOneFailed":
+    "{hostname} has been checked: there is a problem with the certificate. Details are in the list.",
+  "domains.checkedAll": {
+    one: "{count} domain has been checked.",
+    other: "{count} domains have been checked.",
+  },
+  "domains.checkedAllFailed": {
+    one: "All {total} domains have been checked, {count} of them has a problem. Details are in the list.",
+    other:
+      "All {total} domains have been checked, {count} of them have a problem. Details are in the list.",
+  },
   "domains.actionFailed": "The action could not be completed. Please try again.",
 
   // Domain form
@@ -199,8 +211,7 @@ export const en = {
 
   // Domains – server messages
   "domain.duplicate": "This domain is already in your list.",
-  "domain.checkIncomplete":
-    "The domain was saved, but the check or the warning email could not be completed.",
+  "domain.checkIncomplete": "The domain was saved, but the check could not be completed.",
   "domain.saveFailed": "The domain could not be saved.",
   "domain.groupSaveFailed": "The group could not be saved.",
   "domain.invalid": "Please enter a valid domain.",
@@ -447,6 +458,8 @@ export const en = {
   "mail.serverAdminOnly":
     "Mail server, sender and connected accounts are managed by administrators.",
   "mail.warningDays": "Email warning below … days",
+  "mail.warningDaysHint":
+    "Only scheduled checks send warnings. Enable them in the menu under “Scheduler”.",
   "smtp.outlookHint":
     "Outlook.com no longer accepts SMTP with a password, not even an app password. Please choose the delivery method “{provider}”.",
   "smtp.host": "SMTP host",
@@ -484,7 +497,7 @@ export const en = {
   "secretExpiry.download": "Download calendar entry",
   "secretExpiry.saveFirst": "Please save first; the calendar entry uses the saved date.",
   "secretExpiry.info":
-    "The .ics file reminds you {days} days before expiry and can be imported into Outlook, Google Calendar or Apple Calendar. In addition, from {days} days before expiry, check runs send a warning email to the recipient at most once a week.",
+    "The .ics file reminds you {days} days before expiry and can be imported into Outlook, Google Calendar or Apple Calendar. In addition, from {days} days before expiry, scheduled checks send a warning email to the recipient at most once a week.",
   "secretExpiry.missing": "No expiry date is stored for the Microsoft client secret.",
 
   // OAuth feedback on the mail page
@@ -611,7 +624,6 @@ export const en = {
   "reportMail.status.error": "Error",
   "reportMail.status.open": "Pending",
   "warningMail.subject": "CertWatch: certificate warning for {hostnames}",
-  "warningMail.title": "Certificate warning",
   "warningMail.schedulerTitle": "Scheduler report · Certificate warning",
   "secretMail.subject": "CertWatch: Microsoft client secret {when}",
   "secretMail.whenExpired": "expired on {date}",
