@@ -156,6 +156,18 @@ export const de: Messages = {
   "domains.emptyText":
     "Füge eine Domain hinzu. Wir prüfen das Zertifikat und zeigen dir, wie lange es noch gültig ist.",
   "domains.emptyAction": "Erste Domain hinzufügen",
+  "domains.checkedOne": "{hostname} wurde geprüft.",
+  "domains.checkedOneFailed":
+    "{hostname} wurde geprüft: Es gibt ein Problem mit dem Zertifikat. Details stehen in der Liste.",
+  "domains.checkedAll": {
+    one: "{count} Domain wurde geprüft.",
+    other: "{count} Domains wurden geprüft.",
+  },
+  "domains.checkedAllFailed": {
+    one: "Alle {total} Domains wurden geprüft, {count} davon hat ein Problem. Details stehen in der Liste.",
+    other:
+      "Alle {total} Domains wurden geprüft, {count} davon haben ein Problem. Details stehen in der Liste.",
+  },
   "domains.actionFailed": "Die Aktion konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
 
   // Domain form
@@ -190,7 +202,7 @@ export const de: Messages = {
   // Domains – server messages
   "domain.duplicate": "Diese Domain ist bereits in deiner Liste.",
   "domain.checkIncomplete":
-    "Die Domain wurde gespeichert, aber Prüfung oder Warnmail konnten nicht abgeschlossen werden.",
+    "Die Domain wurde gespeichert, aber die Prüfung konnte nicht abgeschlossen werden.",
   "domain.saveFailed": "Domain konnte nicht gespeichert werden.",
   "domain.groupSaveFailed": "Gruppe konnte nicht gespeichert werden.",
   "domain.invalid": "Bitte eine gültige Domain eingeben.",
@@ -438,6 +450,8 @@ export const de: Messages = {
   "mail.recipient": "Empfänger",
   "mail.serverAdminOnly": "Mailserver, Absender und verbundene Konten verwalten Administratoren.",
   "mail.warningDays": "E-Mail-Warnung bei weniger als … Tagen",
+  "mail.warningDaysHint":
+    "Nur geplante Prüfungen verschicken Warnungen. Aktiviere sie im Menü unter „Scheduler“.",
   "smtp.outlookHint":
     "Outlook.com akzeptiert kein SMTP mit Passwort mehr, auch kein App-Passwort. Bitte die Versandart „{provider}“ wählen.",
   "smtp.host": "SMTP-Host",
@@ -476,7 +490,7 @@ export const de: Messages = {
   "secretExpiry.saveFirst":
     "Bitte zuerst speichern; der Kalendereintrag verwendet das gespeicherte Datum.",
   "secretExpiry.info":
-    "Die .ics-Datei erinnert {days} Tage vor Ablauf und lässt sich in Outlook, Google Kalender oder Apple Kalender importieren. Zusätzlich kommt ab {days} Tagen vorher bei Prüfläufen höchstens wöchentlich eine Warnmail an den Empfänger.",
+    "Die .ics-Datei erinnert {days} Tage vor Ablauf und lässt sich in Outlook, Google Kalender oder Apple Kalender importieren. Zusätzlich kommt ab {days} Tagen vorher bei geplanten Prüfungen höchstens wöchentlich eine Warnmail an den Empfänger.",
   "secretExpiry.missing": "Für das Microsoft-Client-Secret ist kein Ablaufdatum gespeichert.",
 
   // OAuth feedback on the mail page
@@ -607,7 +621,6 @@ export const de: Messages = {
   "reportMail.status.error": "Fehler",
   "reportMail.status.open": "Offen",
   "warningMail.subject": "CertWatch: Zertifikatswarnung für {hostnames}",
-  "warningMail.title": "Zertifikatswarnung",
   "warningMail.schedulerTitle": "Scheduler-Bericht · Zertifikatswarnung",
   "secretMail.subject": "CertWatch: Microsoft-Client-Secret {when}",
   "secretMail.whenExpired": "ist seit {date} abgelaufen",

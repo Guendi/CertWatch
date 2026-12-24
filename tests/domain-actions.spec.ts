@@ -77,3 +77,23 @@ test("Dialogs remain usable with reduced motion", async ({ page }) => {
 test.afterAll(async () => {
   await db.$disconnect();
 });
+
+test("Checking again reports the result for one domain and for all domains", async ({ page }) => {
+  // ".invalid" never resolves, so every check reports a problem without using the network.
+  const { hostname } = await db.domain.create({
+    data: { hostname: `check-${Date.now()}.invalid` },
+  });
+  const result = page.locator("#domain-list").getByRole("alert");
+  try {
+    await page.goto("/domains");
+    await page.getByRole("button", { name: `Check ${hostname} again` }).click();
+    await expect(result).toContainText(`${hostname} has been checked: there is a problem`);
+
+    await page.getByRole("button", { name: "Check all" }).click();
+    await expect(result).not.toBeVisible();
+    await expect(result).toContainText("has been checked: there is a problem");
+  } finally {
+    await db.domain.deleteMany({ where: { hostname } });
+    await db.auditLog.deleteMany({ where: { hostname } });
+  }
+});

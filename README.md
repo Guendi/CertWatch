@@ -125,7 +125,7 @@ Updates, backups, an existing reverse proxy and running without Docker are descr
 
 ## Local development
 
-Node.js 24 (LTS) is required.
+Node.js 26 (LTS) is required.
 
 ```sh
 npm install
@@ -219,8 +219,9 @@ opened; to be alerted independently, monitor the process with an external tool.
 Under **Email** (`/mail`) you configure the delivery method, recipient, warning threshold and email
 language.
 
-- **Warnings:** every manual or scheduled check sends an email if at least one checked certificate
-  has expired or is below the threshold. Unknown expiry dates do not trigger a warning.
+- **Warnings:** every scheduled check sends an email if at least one certificate has expired or is
+  below the threshold. Checks started by hand show their result on the page and send no email, so
+  enable the [scheduler](#scheduler) to receive warnings. Unknown expiry dates do not trigger a warning.
 - **Send email report** sends the stored results of all domains without running a new check.
 - A success message means that the mail provider accepted the message, not that it was delivered to
   the inbox.

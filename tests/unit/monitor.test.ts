@@ -92,6 +92,8 @@ test("The scheduler checks only due, enabled schedules and reserves the next run
   const reserve = replaceMethod(t, db.settings, "updateMany", async () => ({ count: 1 }));
   const finish = replaceMethod(t, db.settings, "update", async () => settings);
   const domains = replaceMethod(t, db.domain, "findMany", async () => []);
+  // One query for the domains to check and one for their new results.
+  const QUERIES_PER_RUN = 2;
   assert.equal(await runScheduledCheck(), false);
   settings = { ...settings, schedulerEnabled: true, nextRunAt: new Date(Date.now() + 60000) };
   assert.equal(await runScheduledCheck(), false);
@@ -99,11 +101,57 @@ test("The scheduler checks only due, enabled schedules and reserves the next run
   settings.nextRunAt = new Date(0);
   assert.equal(await runScheduledCheck(), true);
   assert.equal(reserve.mock.callCount(), 1);
-  assert.equal(domains.mock.callCount(), 1);
+  assert.equal(domains.mock.callCount(), QUERIES_PER_RUN);
   assert.equal(finish.mock.callCount(), 1);
   reserve.mock.mockImplementation(async () => ({ count: 0 }));
   assert.equal(await runScheduledCheck(), false);
-  assert.equal(domains.mock.callCount(), 1);
+  assert.equal(domains.mock.callCount(), QUERIES_PER_RUN);
+});
+
+test("Only a scheduled check sends a warning email, a check by hand does not", async (t) => {
+  const expiring = {
+    id: "1",
+    hostname: "expiring.example",
+    validUntil: new Date(Date.now() + 5 * 86400000),
+    checkedAt: null,
+    error: null,
+  };
+  replaceMethod(t, db.auditLog, "create", async () => ({}));
+  replaceMethod(t, db.domain, "updateMany", async () => ({ count: 1 }));
+  replaceMethod(t, db.domain, "findMany", async () => [expiring]);
+  const settings = {
+    ...defaultSettings,
+    schedulerEnabled: true,
+    nextRunAt: new Date(0),
+    smtpHost: "smtp.example.com",
+    mailFrom: "from@example.com",
+    mailTo: "to@example.com",
+  };
+  replaceMethod(t, db.settings, "findUnique", async () => settings);
+  replaceMethod(t, db.settings, "updateMany", async () => ({ count: 1 }));
+  replaceMethod(t, db.settings, "update", async () => settings);
+  // Only the mail server may use the private address: the certificate check opens no connection.
+  mockAddressLookup(
+    t,
+    ["10.0.0.1"],
+    [{ hostname: "smtp.example.com", port: 587, addresses: ["10.0.0.1"] }],
+  );
+  const subjects: string[] = [];
+  t.mock.method(nodemailer, "createTransport", () => ({
+    sendMail: async (message: { to: string; subject: string }) => {
+      subjects.push(message.subject);
+      return { accepted: [message.to] };
+    },
+    close: () => {},
+  }));
+
+  await checkDomains("1", { source: "manual" });
+  await checkDomains(undefined, { source: "manual" });
+  assert.deepEqual(subjects, []);
+
+  assert.equal(await runScheduledCheck(), true);
+  assert.equal(subjects.length, 1);
+  assert.match(subjects[0], /expiring\.example/);
 });
 
 test("Sending a report passes recipient and all domains to SMTP and closes the connection", async (t) => {

@@ -4,8 +4,11 @@ import {
   loadStoredSettings,
   recordSchedulerRun,
 } from "./data/settings";
-import { checkDomains } from "./monitor";
+import type { AuditContext } from "./audit";
+import { checkDomains, sendWarnings } from "./monitor";
 import { nextScheduledRun } from "./schedule";
+
+const CONTEXT: AuditContext = { source: "scheduler" };
 
 /** Claiming the run atomically prevents duplicate scheduled runs with several workers. */
 export async function runScheduledCheck() {
@@ -18,7 +21,7 @@ export async function runScheduledCheck() {
   }
   if (!(await claimScheduledRun(settings.nextRunAt, nextScheduledRun(settings, now)))) return false;
   try {
-    await checkDomains(undefined, { source: "scheduler" });
+    await sendWarnings(await checkDomains(undefined, CONTEXT), CONTEXT);
     await recordSchedulerRun(now, null);
   } catch (error) {
     await recordSchedulerRun(now, error instanceof Error ? error.message : "Check failed.");
