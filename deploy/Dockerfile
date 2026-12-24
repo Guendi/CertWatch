@@ -1,5 +1,5 @@
 # Builds and starts CertWatch directly from the source code; used by deploy/compose.yaml.
-FROM node:24-trixie-slim AS base
+FROM node:26-trixie-slim AS base
 # Prisma needs OpenSSL, TLS needs CA certificates and concurrently uses ps.
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates procps \
     && rm -rf /var/lib/apt/lists/*
